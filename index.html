@@ -28,7 +28,9 @@ const button = document.getElementById('pick');
 const status = document.getElementById('status');
 
 async function getCandidates() {
-  const saved = localStorage.getItem(CACHE_KEY);
+  // 全候補を一度取得して保存する
+  const saved = localStorage.getItem('swissprot_ec_all_v1');
+
   if (saved) {
     try {
       const parsed = JSON.parse(saved);
@@ -36,19 +38,38 @@ async function getCandidates() {
     } catch (_) {}
   }
 
-  status.textContent = '候補リスト（最大20件）を取得中…';
+  status.textContent = 'Swiss-Prot酵素をすべて取得中…';
+
   const params = new URLSearchParams({
-    query: QUERY,
-    format: 'tsv',
-    fields: 'accession',
-    size: '20'
+    query: 'reviewed:true AND ec:*',
+    format: 'list'
   });
-  const response = await fetch('https://rest.uniprot.org/uniprotkb/search?' + params.toString());
-  if (!response.ok) throw new Error('UniProt API: HTTP ' + response.status);
-  const lines = (await response.text()).trim().split(/\r?\n/);
-  const accessions = lines.slice(1).filter(x => /^[A-Z0-9]{6,10}$/.test(x));
-  if (!accessions.length) throw new Error('候補が取得できませんでした。');
-  localStorage.setItem(CACHE_KEY, JSON.stringify(accessions));
+
+  const response = await fetch(
+    'https://rest.uniprot.org/uniprotkb/stream?' + params.toString()
+  );
+
+  if (!response.ok) {
+    throw new Error('UniProt API: HTTP ' + response.status);
+  }
+
+  const text = await response.text();
+
+  const accessions = [...new Set(
+    text.split(/\r?\n/)
+      .map(x => x.trim())
+      .filter(x => /^[A-Z0-9]{6,10}$/.test(x))
+  )];
+
+  if (!accessions.length) {
+    throw new Error('候補が取得できませんでした。');
+  }
+
+  localStorage.setItem(
+    'swissprot_ec_all_v1',
+    JSON.stringify(accessions)
+  );
+
   return accessions;
 }
 
