@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Random Swiss-Prot Enzyme</title>
+  <script>
+    // Fixed pool of 20 UniProtKB/Swiss-Prot enzyme accessions with EC annotations.
+    // Each visit selects one accession and redirects immediately to its UniProt entry.
+    const ACCESSIONS = [
+      "P00334", "P00336", "P00338", "P00339", "P00341",
+      "P00342", "P00343", "P00344", "P00346", "P00348",
+      "P00349", "P00366", "P00371", "P00383", "P00387",
+      "P00388", "P00390", "P00435", "P00438", "P00439"
+    ];
+    const accession = ACCESSIONS[Math.floor(Math.random() * ACCESSIONS.length)];
+    window.location.replace(`https://www.uniprot.org/uniprotkb/${accession}/entry`);
+  </script>
+</head>
+<body>
+  <p>ランダムなSwiss-Prot酵素のページへ移動しています…</p>
+  <p>自動で移動しない場合は、<a id="manual" href="https://www.uniprot.org/">UniProt</a>を開いてください。</p>
+  <script>
+    document.getElementById('manual').href = `https://www.uniprot.org/uniprotkb/${accession}/entry`;
+  </script>
+</body>
+</html>
